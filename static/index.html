@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-runtime="api">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrbitalPath Explorer — Mission Control</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="mc-header">
+    <div class="mc-brand">
+      <div class="mc-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="28" height="28">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="3 2" />
+          <ellipse cx="18" cy="18" rx="14" ry="8" transform="rotate(-24 18 18)" fill="none" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="18" cy="18" r="5" fill="#0ea5e9" />
+          <circle cx="30" cy="12.5" r="2.6" fill="#f59e0b" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="mc-title">OrbitalPath Explorer</h1>
+        <p class="mc-subtitle">A-Level Maths, Physics &amp; CS → Astronautical Engineering</p>
+      </div>
+    </div>
+
+    <nav class="mc-tabs" role="tablist" aria-label="OrbitalPath modules">
+      <button
+        id="tab-btn-curriculum"
+        class="mc-tab active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-curriculum"
+        data-tab="curriculum"
+      >
+        <span class="tab-index">01</span> Curriculum Map
+      </button>
+      <button
+        id="tab-btn-simulator"
+        class="mc-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-simulator"
+        data-tab="simulator"
+      >
+        <span class="tab-index">02</span> Hohmann Simulator
+      </button>
+      <button
+        id="tab-btn-evidence"
+        class="mc-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-evidence"
+        data-tab="evidence"
+      >
+        <span class="tab-index">03</span> Evidence Builder
+        <span id="trial-count-badge" class="badge-count">0</span>
+      </button>
+    </nav>
+
+    <div class="mc-status" title="Local SI astrodynamics engine active">
+      <span class="status-dot"></span>
+      <span id="runtime-status-label" class="mono">SI · LOCAL API</span>
+    </div>
+  </header>
+
+  <main class="mc-main">
+    <!-- TAB 1: CURRICULUM-TO-ENGINEERING MAP -->
+    <section
+      id="panel-curriculum"
+      class="tab-panel active"
+      role="tabpanel"
+      aria-labelledby="tab-btn-curriculum"
+    >
+      <div class="panel-header">
+        <div>
+          <h2>Curriculum-to-Engineering Map</h2>
+          <p class="muted">
+            Trace each A-Level concept directly to university Astronautical Engineering modules and live Python code in the simulator.
+          </p>
+        </div>
+        <label class="toggle-chip" for="further-maths-toggle">
+          <input type="checkbox" id="further-maths-toggle" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-label">Further Maths Depth</span>
+        </label>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="subject-filter-group" role="group" aria-label="Filter by A-Level subject">
+          <button class="pill active" data-subject="all">All</button>
+          <button class="pill" data-subject="Maths">Maths</button>
+          <button class="pill" data-subject="Further Maths">Further Maths</button>
+          <button class="pill" data-subject="Physics">Physics</button>
+          <button class="pill" data-subject="Computer Science">Computer Science</button>
+        </div>
+
+        <div class="filter-controls">
+          <select id="module-filter-select" aria-label="Filter by university module">
+            <option value="all">All University Modules</option>
+            <option value="Orbital Mechanics">Orbital Mechanics</option>
+            <option value="Propulsion">Propulsion</option>
+            <option value="GNC">GNC</option>
+            <option value="Mission Design">Mission Design</option>
+          </select>
+          <input
+            type="search"
+            id="curriculum-search"
+            placeholder="Search concept, formula, or function..."
+            aria-label="Search curriculum cards"
+          />
+          <span id="curriculum-count" class="mono muted count-label">14 / 14</span>
+        </div>
+      </div>
+
+      <div id="curriculum-grid" class="curriculum-grid"></div>
+    </section>
+
+    <!-- TAB 2: HOHMANN TRANSFER & FUEL MARGIN SIMULATOR -->
+    <section
+      id="panel-simulator"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-simulator"
+    >
+      <div class="preset-bar" role="group" aria-label="Mission presets">
+        <span class="preset-label mono">PRESETS:</span>
+        <button class="preset-btn active" data-preset="earth_leo_to_geo">Earth LEO → GEO</button>
+        <button class="preset-btn" data-preset="earth_leo_to_meo">Earth LEO → MEO</button>
+        <button class="preset-btn" data-preset="sun_earth_to_mars">Earth → Mars (Heliocentric)</button>
+        <button class="preset-btn" data-preset="custom">Custom Orbit</button>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Control Panel -->
+        <aside class="card sim-controls">
+          <div class="card-head">
+            <h2>Mission Parameters</h2>
+            <span class="mono muted small">Inputs: km / kg / s</span>
+          </div>
+
+          <form id="sim-form" novalidate>
+            <div class="field">
+              <label for="input-body">Central Body</label>
+              <select id="input-body" name="body_id">
+                <option value="earth">Earth (μ = 3.986×10¹⁴ m³/s²)</option>
+                <option value="sun">Sun (Heliocentric)</option>
+                <option value="mars">Mars</option>
+                <option value="moon">Moon</option>
+              </select>
+              <span id="body-altitude-note" class="field-hint"></span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="input-h1">Initial Altitude h₁ (km)</label>
+                <input type="number" id="input-h1" step="any" min="0.001" required />
+              </div>
+              <div class="field">
+                <label for="input-h2">Target Altitude h₂ (km)</label>
+                <input type="number" id="input-h2" step="any" min="0.001" required />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="input-dry-mass">Dry Mass m_dry (kg)</label>
+                <input type="number" id="input-dry-mass" step="any" min="0.1" required />
+              </div>
+              <div class="field">
+                <label for="input-prop-mass">Propellant m_prop (kg)</label>
+                <input type="number" id="input-prop-mass" step="any" min="0.1" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Engine Specific Impulse Preset</label>
+              <div id="engine-preset-buttons" class="engine-grid"></div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="input-isp">Specific Impulse I_sp (s)</label>
+                <input type="number" id="input-isp" step="any" min="1" max="50000" required />
+              </div>
+              <div class="field">
+                <label for="input-reserve">Reserve Margin (%)</label>
+                <input type="number" id="input-reserve" step="0.5" min="0" max="100" required />
+              </div>
+            </div>
+
+            <div id="sim-error-banner" class="error-banner hidden" role="alert"></div>
+
+            <button type="submit" id="btn-run-sim" class="btn btn-primary btn-block">
+              Run Simulation
+            </button>
+          </form>
+
+          <hr class="divider" />
+
+          <div class="log-trial-box">
+            <label for="input-trial-label">Trial Label (optional)</label>
+            <input
+              type="text"
+              id="input-trial-label"
+              placeholder="e.g., LEO→GEO baseline RP-1/LOX"
+              maxlength="120"
+            />
+            <button type="button" id="btn-log-trial" class="btn btn-accent btn-block">
+              + Log Trial to Evidence Builder
+            </button>
+            <p id="log-trial-feedback" class="feedback-text hidden"></p>
+          </div>
+        </aside>
+
+        <!-- Stage: KPIs + Canvas + Telemetry + Show the Math -->
+        <div class="sim-stage">
+          <!-- KPI Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-card kpi-verdict" id="kpi-verdict-card">
+              <span class="kpi-label">Feasibility Gate</span>
+              <div class="verdict-row">
+                <span id="kpi-verdict" class="verdict-pill go">GO</span>
+                <span id="kpi-direction" class="mono small muted">RAISING</span>
+              </div>
+              <span id="kpi-verdict-reason" class="kpi-sub">Run a simulation to inspect margin.</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Δv (Nominal)</span>
+              <span id="kpi-dv-total" class="kpi-value mono">—</span>
+              <span id="kpi-dv-design" class="kpi-sub mono">Design: —</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Transfer Time (t_H)</span>
+              <span id="kpi-time" class="kpi-value mono">—</span>
+              <span id="kpi-ecc" class="kpi-sub mono">e = —</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Fuel Margin</span>
+              <span id="kpi-margin-kg" class="kpi-value mono">—</span>
+              <span id="kpi-margin-pct" class="kpi-sub mono">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Available vs Design Δv</span>
+              <span id="kpi-dv-avail" class="kpi-value mono">—</span>
+              <span id="kpi-dv-margin" class="kpi-sub mono">—</span>
+            </div>
+          </div>
+
+          <!-- Canvas Card -->
+          <div class="card canvas-card">
+            <div class="canvas-head">
+              <div>
+                <h3 id="canvas-title">2D Keplerian Transfer Trajectory</h3>
+                <span id="canvas-subtitle" class="muted small">Coplanar Hohmann half-ellipse with impulsive burns at periapsis &amp; apoapsis.</span>
+              </div>
+              <div class="scale-toggle" role="group" aria-label="Orbit scale mode">
+                <button type="button" class="mini-btn active" data-scale="enhanced" id="btn-scale-enhanced">Enhanced</button>
+                <button type="button" class="mini-btn" data-scale="true" id="btn-scale-true">True Scale</button>
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="orbital-canvas" width="900" height="440"></canvas>
+              <div class="canvas-hud mono">
+                <span id="hud-phase">PHASE: 0.0%</span>
+                <span id="hud-elapsed">T+ 0.00 h</span>
+                <span id="hud-speed">v = — km/s</span>
+                <span id="hud-alt">alt = — km</span>
+              </div>
+            </div>
+
+            <div class="playback-bar">
+              <button type="button" id="btn-play-pause" class="mini-btn active">❚❚ Pause</button>
+              <button type="button" id="btn-reset-anim" class="mini-btn">↺ Reset</button>
+              <input
+                type="range"
+                id="phase-scrub"
+                min="0"
+                max="100"
+                step="0.2"
+                value="0"
+                aria-label="Transfer phase scrubber"
+              />
+              <div class="speed-group" role="group" aria-label="Playback speed">
+                <button type="button" class="mini-btn speed-btn" data-speed="0.5">0.5×</button>
+                <button type="button" class="mini-btn speed-btn active" data-speed="1">1×</button>
+                <button type="button" class="mini-btn speed-btn" data-speed="2">2×</button>
+                <button type="button" class="mini-btn speed-btn" data-speed="5">5×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Kinematics & Propulsion Grid -->
+          <div class="card telemetry-card">
+            <div class="card-head">
+              <h3>Kinematics &amp; Tsiolkovsky Telemetry</h3>
+              <span class="mono muted small">Calculated in SI (m, kg, s) · Displayed in km, km/s</span>
+            </div>
+            <div id="telemetry-grid" class="telemetry-grid mono"></div>
+            <div id="engineering-notes" class="notes-list hidden"></div>
+          </div>
+
+          <!-- Show the Math Drawer -->
+          <div class="card math-drawer-card">
+            <button
+              type="button"
+              id="btn-toggle-math"
+              class="drawer-toggle"
+              aria-expanded="false"
+              aria-controls="math-drawer-body"
+            >
+              <span>
+                <strong>Show the Math</strong>
+                <span class="muted small"> — Step-by-step substituted equations &amp; Python function trace</span>
+              </span>
+              <span id="math-drawer-arrow" class="mono">▸ OPEN</span>
+            </button>
+            <div id="math-drawer-body" class="math-drawer-body hidden">
+              <div id="math-steps-list" class="math-steps-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVIDENCE BUILDER -->
+    <section
+      id="panel-evidence"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-evidence"
+    >
+      <div class="panel-header">
+        <div>
+          <h2>Simulation-to-SoP / UCAS Evidence Builder</h2>
+          <p class="muted">
+            Select 1–3 logged simulation trials, compare engineering deltas side-by-side, and synthesize cliché-free academic evidence offline.
+          </p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Evidence output mode">
+          <button type="button" class="pill active" data-mode="ucas" id="mode-btn-ucas">
+            UCAS Personal Statement
+          </button>
+          <button type="button" class="pill" data-mode="sop" id="mode-btn-sop">
+            Statement of Purpose
+          </button>
+        </div>
+      </div>
+
+      <div class="evidence-layout">
+        <!-- Saved Trials -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Logged Simulation Trials</h3>
+            <span id="selected-trial-indicator" class="mono muted small">0 / 3 selected</span>
+          </div>
+          <div id="trials-list" class="trials-list"></div>
+        </div>
+
+        <!-- Comparison + Reflection + Output -->
+        <div class="evidence-right">
+          <div class="card">
+            <div class="card-head">
+              <h3>Side-by-Side Comparison Matrix</h3>
+              <span class="muted small">Select 2–3 trials to reveal exact deltas</span>
+            </div>
+            <div id="comparison-container" class="comparison-container">
+              <p class="muted">Log and select at least one trial to inspect telemetry here.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Guided Reflection</h3>
+              <span class="muted small">Authentic reasoning anchors the generated block</span>
+            </div>
+            <form id="reflection-form" novalidate>
+              <div class="field">
+                <label for="ref-hypothesis">1. Hypothesis Tested</label>
+                <textarea
+                  id="ref-hypothesis"
+                  rows="2"
+                  placeholder="e.g., Switching from RP-1/LOX (311 s) to LH2/LOX (450 s) will close the LEO→GEO fuel shortfall without increasing loaded propellant."
+                  required
+                ></textarea>
+              </div>
+              <div class="field">
+                <label for="ref-tradeoff">2. Key Trade-off Observed</label>
+                <textarea
+                  id="ref-tradeoff"
+                  rows="2"
+                  placeholder="e.g., Specific impulse cut required propellant by 1,325 kg, trading tank volume and cryogenic boil-off complexity for launch feasibility."
+                  required
+                ></textarea>
+              </div>
+              <div class="field">
+                <label for="ref-concept">3. A-Level Concept Applied</label>
+                <div class="quick-picks" id="concept-quick-picks">
+                  <button type="button" class="chip-btn" data-text="A-Level Maths: integration &amp; natural logs in the Tsiolkovsky rocket equation">Maths: Tsiolkovsky</button>
+                  <button type="button" class="chip-btn" data-text="A-Level Physics: gravitational fields, circular motion &amp; Kepler's third law">Physics: Kepler / Fields</button>
+                  <button type="button" class="chip-btn" data-text="Further Maths: polar conic sections &amp; Newton-Raphson on Kepler's equation">Further Maths: Conics</button>
+                  <button type="button" class="chip-btn" data-text="A-Level CS: fail-closed state gating, typed Pydantic schemas &amp; SQLite persistence">CS: Validation &amp; DB</button>
+                </div>
+                <input
+                  type="text"
+                  id="ref-concept"
+                  placeholder="e.g., A-Level Maths integration of the rocket equation and Physics gravitational fields"
+                  required
+                />
+              </div>
+
+              <div id="evidence-error-banner" class="error-banner hidden" role="alert"></div>
+
+              <button type="submit" id="btn-synthesize" class="btn btn-primary">
+                Synthesize Evidence
+              </button>
+            </form>
+          </div>
+
+          <div id="evidence-output-card" class="card hidden">
+            <div class="card-head">
+              <div>
+                <h3 id="evidence-output-title">Synthesized Evidence Block</h3>
+                <span id="evidence-stats" class="mono muted small">0 words · 0 chars</span>
+              </div>
+              <div class="export-actions">
+                <button type="button" id="btn-copy-md" class="mini-btn">Copy Markdown</button>
+                <button type="button" id="btn-export-md" class="mini-btn active">Export .md</button>
+                <button type="button" id="btn-export-json" class="mini-btn">Export .json</button>
+              </div>
+            </div>
+
+            <div id="cliche-warnings" class="warning-banner hidden"></div>
+
+            <div class="evidence-sections">
+              <div class="ev-block">
+                <span class="ev-tag">CONTEXT</span>
+                <p id="ev-context"></p>
+              </div>
+              <div class="ev-block">
+                <span class="ev-tag">QUANTITATIVE EXPERIMENT</span>
+                <p id="ev-quantitative"></p>
+              </div>
+              <div class="ev-block">
+                <span class="ev-tag">ENGINEERING TRADE-OFF</span>
+                <p id="ev-tradeoff"></p>
+              </div>
+              <div class="ev-block">
+                <span class="ev-tag">SYLLABUS LINK</span>
+                <p id="ev-syllabus"></p>
+              </div>
+            </div>
+            <p id="export-feedback" class="feedback-text hidden"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Python Code Inspector Modal -->
+  <div id="code-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="code-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3 id="code-modal-title" class="mono">engine/astrodynamics.py</h3>
+          <p id="code-modal-meta" class="muted small mono"></p>
+        </div>
+        <button type="button" id="btn-close-modal" class="mini-btn" aria-label="Close code inspector">✕ Close</button>
+      </div>
+      <p id="code-modal-doc" class="code-doc"></p>
+      <pre class="code-block"><code id="code-modal-source"></code></pre>
+      <div class="modal-footer">
+        <button type="button" id="btn-jump-simulator" class="btn btn-primary">
+          Jump to Simulator &amp; Highlight Math Step →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/api_client.js"></script>
+  <script src="/static/canvas_visualizer.js"></script>
+  <script src="/static/curriculum.js"></script>
+  <script src="/static/evidence.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

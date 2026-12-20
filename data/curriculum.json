@@ -1,0 +1,226 @@
+[
+  {
+    "id": "maths_calculus_tsiolkovsky",
+    "alevel_subject": "Maths",
+    "is_further_maths": false,
+    "alevel_topic": "Integration & Differential Calculus",
+    "alevel_concept": "Separating variables and integrating dv = -v_e (dm / m) over changing spacecraft mass produces the rocket equation.",
+    "university_module": "Propulsion",
+    "university_detail": "Rocket Propulsion & Propellant Mass Sizing — linking instantaneous thrust and mass flow rate to total delta-v capacity.",
+    "formula_display": "m_prop = m_dry · (exp(Δv / v_e) − 1)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_tsiolkovsky_budget",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "propulsion_budget"
+    }
+  },
+  {
+    "id": "maths_exponentials_mass_ratio",
+    "alevel_subject": "Maths",
+    "is_further_maths": false,
+    "alevel_topic": "Exponentials & Natural Logarithms",
+    "alevel_concept": "Because propellant must accelerate remaining propellant, required fuel grows exponentially with Δv while available Δv grows logarithmically with mass ratio.",
+    "university_module": "Propulsion",
+    "university_detail": "Staging & Mass-Fraction Optimization — understanding why high-energy missions hit the 'tyranny of the rocket equation'.",
+    "formula_display": "Δv_avail = v_e · ln(m₀ / m_dry)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_tsiolkovsky_budget",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "propulsion_budget"
+    }
+  },
+  {
+    "id": "maths_vectors_burn_collinearity",
+    "alevel_subject": "Maths",
+    "is_further_maths": false,
+    "alevel_topic": "Vectors & Tangential Velocity Addition",
+    "alevel_concept": "At periapsis and apoapsis, velocity vectors are purely tangential and collinear, so impulse magnitude is the scalar difference |v_t − v_circ|.",
+    "university_module": "Orbital Mechanics",
+    "university_detail": "Impulsive Orbital Manoeuvres — computing prograde (raising) and retrograde (lowering) burn vectors for minimal cosine loss.",
+    "formula_display": "Δv₁ = |v_t1 − v₁|,  Δv₂ = |v₂ − v_t2|",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_hohmann_transfer",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "burn_impulses"
+    }
+  },
+  {
+    "id": "maths_odes_two_body",
+    "alevel_subject": "Maths",
+    "is_further_maths": false,
+    "alevel_topic": "Differential Equations & Rates of Change",
+    "alevel_concept": "The two-body equation of motion r̈ = −(μ/|r|³)r is a second-order ODE whose energy first integral yields the vis-viva equation.",
+    "university_module": "GNC",
+    "university_detail": "Astrodynamics State Propagation — deriving analytical velocity-radius invariants used to verify numerical orbit propagators.",
+    "formula_display": "v = √(μ · (2/r − 1/a))",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_vis_viva_velocity",
+      "simulator_preset": "sun_earth_to_mars",
+      "highlight_step": "vis_viva"
+    }
+  },
+  {
+    "id": "fmaths_polar_conics",
+    "alevel_subject": "Further Maths",
+    "is_further_maths": true,
+    "alevel_topic": "Polar Coordinates & Conic Sections",
+    "alevel_concept": "Every Keplerian transfer ellipse is written in polar form with the central body at one focus, parameterized by semi-major axis a and eccentricity e.",
+    "university_module": "Orbital Mechanics",
+    "university_detail": "Conic Trajectory Geometry — describing elliptical transfers, periapsis/apoapsis radii, and hyperbolic escape asymptotes.",
+    "formula_display": "r(θ) = a(1 − e²) / (1 + e·cos θ)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "sample_transfer_trajectory",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "transfer_geometry"
+    }
+  },
+  {
+    "id": "fmaths_mechanics_energy",
+    "alevel_subject": "Further Maths",
+    "is_further_maths": true,
+    "alevel_topic": "Further Mechanics: Work, Energy & Impulse",
+    "alevel_concept": "Specific mechanical energy ε = ½v² − μ/r = −μ/(2a) stays constant along the coast arc and jumps discretely across impulsive burns.",
+    "university_module": "Orbital Mechanics",
+    "university_detail": "Orbital Energy & Perturbation Methods — applying conservation of specific energy to size transfer orbits and Oberth-effect burns.",
+    "formula_display": "ε = v²/2 − μ/r = −μ / (2a)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_vis_viva_velocity",
+      "simulator_preset": "earth_leo_to_meo",
+      "highlight_step": "vis_viva"
+    }
+  },
+  {
+    "id": "fmaths_numerical_kepler",
+    "alevel_subject": "Further Maths",
+    "is_further_maths": true,
+    "alevel_topic": "Numerical Root-Finding (Newton-Raphson)",
+    "alevel_concept": "Kepler's transcendental equation M = E − e·sin(E) has no closed-form inverse for E, requiring iterative Newton-Raphson updates.",
+    "university_module": "GNC",
+    "university_detail": "Onboard Ephemeris & Time-of-Flight Solvers — solving position vs. elapsed time accurately on flight computers.",
+    "formula_display": "E_{n+1} = E_n − (E_n − e·sin E_n − M) / (1 − e·cos E_n)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "solve_kepler_eccentric_anomaly",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "transfer_time"
+    }
+  },
+  {
+    "id": "fmaths_matrices_frames",
+    "alevel_subject": "Further Maths",
+    "is_further_maths": true,
+    "alevel_topic": "Matrices & Coordinate Transformations",
+    "alevel_concept": "Mapping orbital polar coordinates (r, θ) into normalized screen/inertial Cartesian coordinates mirrors 2D/3D frame rotation matrices.",
+    "university_module": "GNC",
+    "university_detail": "Reference Frames & Attitude Dynamics — transforming perifocal PQW vectors into ECI, ECEF, and spacecraft body frames.",
+    "formula_display": "[x, y]ᵀ = [r·cos θ, r·sin θ]ᵀ",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "sample_transfer_trajectory",
+      "simulator_preset": "sun_earth_to_mars",
+      "highlight_step": "transfer_geometry"
+    }
+  },
+  {
+    "id": "phys_grav_fields",
+    "alevel_subject": "Physics",
+    "is_further_maths": false,
+    "alevel_topic": "Gravitational Fields & Potential",
+    "alevel_concept": "Equating gravitational pull GMm/r² to centripetal force mv²/r gives circular orbital speed using the standard gravitational parameter μ = GM.",
+    "university_module": "Orbital Mechanics",
+    "university_detail": "Two-Body Gravitational Systems — working in SI gravitational parameters μ for Earth, Sun, Mars, and Moon without mass cancellation errors.",
+    "formula_display": "v_c = √(μ / r),  Φ = −μ / r",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_circular_velocity",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "circular_velocities"
+    }
+  },
+  {
+    "id": "phys_circular_kepler",
+    "alevel_subject": "Physics",
+    "is_further_maths": false,
+    "alevel_topic": "Circular Motion & Kepler's Third Law",
+    "alevel_concept": "A Hohmann transfer covers exactly half an ellipse of semi-major axis a = (r₁ + r₂)/2, so its flight time is half the orbital period.",
+    "university_module": "Mission Design",
+    "university_detail": "Launch Windows & Transfer Scheduling — trading transit duration (e.g., 5.26 h to GEO, 258.9 days to Mars) against propellant mass.",
+    "formula_display": "t_H = π · √(a³ / μ)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_transfer_time",
+      "simulator_preset": "sun_earth_to_mars",
+      "highlight_step": "transfer_time"
+    }
+  },
+  {
+    "id": "phys_momentum_thrust",
+    "alevel_subject": "Physics",
+    "is_further_maths": false,
+    "alevel_topic": "Conservation of Momentum & Impulse",
+    "alevel_concept": "Exhaust gases expelled rearward impart equal and opposite momentum; specific impulse I_sp measures effective exhaust velocity normalized by g₀.",
+    "university_module": "Propulsion",
+    "university_detail": "Propulsion Architecture Selection — comparing kerolox (RP-1/LOX), hydrolox (LH2/LOX), hypergolic, and electric ion propulsion trades.",
+    "formula_display": "v_e = I_sp · g₀  (g₀ = 9.80665 m/s²)",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "compute_tsiolkovsky_budget",
+      "simulator_preset": "earth_leo_to_meo",
+      "highlight_step": "exhaust_velocity"
+    }
+  },
+  {
+    "id": "cs_numerical_methods",
+    "alevel_subject": "Computer Science",
+    "is_further_maths": false,
+    "alevel_topic": "Numerical Methods & Convergence Tolerance",
+    "alevel_concept": "Iterative solvers balance stopping tolerance (|ΔE| < 10⁻¹⁰) and bounded max iterations to guarantee deterministic termination with IEEE-754 floats.",
+    "university_module": "GNC",
+    "university_detail": "Flight Software Numerical Robustness — preventing infinite loops and rounding drift in real-time orbital guidance algorithms.",
+    "formula_display": "while |f(E)| > 10⁻¹⁰ and iter < 50",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "solve_kepler_eccentric_anomaly",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "transfer_time"
+    }
+  },
+  {
+    "id": "cs_state_machines",
+    "alevel_subject": "Computer Science",
+    "is_further_maths": false,
+    "alevel_topic": "Finite State Machines & Feasibility Gating",
+    "alevel_concept": "Explicit precondition validation and deterministic GO/NO-GO state transitions mirror fail-closed launch commit criteria software.",
+    "university_module": "Mission Design",
+    "university_detail": "Systems Engineering & Safety-Critical Software — gating downstream mission states on quantitative fuel-margin and reserve invariants.",
+    "formula_display": "verdict = GO  iff  (Δv_avail − Δv_design) ≥ 0",
+    "code_target": {
+      "file": "engine/astrodynamics.py",
+      "function": "run_mission_simulation",
+      "simulator_preset": "earth_leo_to_meo",
+      "highlight_step": "verdict"
+    }
+  },
+  {
+    "id": "cs_oop_data_structures",
+    "alevel_subject": "Computer Science",
+    "is_further_maths": false,
+    "alevel_topic": "OOP Modelling, Type Safety & Databases",
+    "alevel_concept": "Strongly typed Pydantic schemas serialize simulation snapshots cleanly into indexed SQLite rows for reproducible side-by-side comparison.",
+    "university_module": "Mission Design",
+    "university_detail": "Telemetry Pipelines & Experiment Traceability — persisting immutable design iterations for trade studies and technical audits.",
+    "formula_display": "TrialRecord → JSON → SQLite (ACID)",
+    "code_target": {
+      "file": "storage/trials.py",
+      "function": "save_trial",
+      "simulator_preset": "earth_leo_to_geo",
+      "highlight_step": "verdict"
+    }
+  }
+]
