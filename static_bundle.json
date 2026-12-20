@@ -1,0 +1,430 @@
+{
+  "presets": {
+    "central_bodies": {
+      "earth": {
+        "body_id": "earth",
+        "display_name": "Earth",
+        "mu_m3_s2": 398600441800000.0,
+        "radius_m": 6371000.0,
+        "color": "#38bdf8",
+        "altitude_note": "Altitude measured above mean Earth radius (6,371 km).",
+        "radius_km": 6371.0
+      },
+      "sun": {
+        "body_id": "sun",
+        "display_name": "Sun (Heliocentric)",
+        "mu_m3_s2": 1.32712440018e+20,
+        "radius_m": 696340000.0,
+        "color": "#fbbf24",
+        "altitude_note": "Altitude measured above solar radius (696,340 km); 1 AU ≈ 148,901,531 km alt.",
+        "radius_km": 696340.0
+      },
+      "mars": {
+        "body_id": "mars",
+        "display_name": "Mars",
+        "mu_m3_s2": 42828370000000.0,
+        "radius_m": 3389500.0,
+        "color": "#f97316",
+        "altitude_note": "Altitude measured above mean Mars radius (3,389.5 km).",
+        "radius_km": 3389.5
+      },
+      "moon": {
+        "body_id": "moon",
+        "display_name": "Moon",
+        "mu_m3_s2": 4904869500000.0,
+        "radius_m": 1737400.0,
+        "color": "#cbd5e1",
+        "altitude_note": "Altitude measured above mean lunar radius (1,737.4 km).",
+        "radius_km": 1737.4
+      }
+    },
+    "engine_presets": [
+      {
+        "id": "rp1_lox",
+        "name": "RP-1 / LOX (Kerolox)",
+        "short_label": "RP-1/LOX",
+        "isp_s": 311.0,
+        "description": "Dense hydrocarbon booster propellant; high thrust, moderate specific impulse."
+      },
+      {
+        "id": "lh2_lox",
+        "name": "LH2 / LOX (Hydrolox)",
+        "short_label": "LH2/LOX",
+        "isp_s": 450.0,
+        "description": "Cryogenic upper-stage propellant; high specific impulse, lower propellant density."
+      },
+      {
+        "id": "hypergolic",
+        "name": "Hypergolic (MMH/N2O4)",
+        "short_label": "Hypergolic",
+        "isp_s": 320.0,
+        "description": "Storable self-igniting bipropellant favored for deep-space apogee motors."
+      },
+      {
+        "id": "ion",
+        "name": "Ion / Hall-Effect (Xenon)",
+        "short_label": "Ion",
+        "isp_s": 3000.0,
+        "description": "Electric propulsion with extreme I_sp; low thrust means real transfers spiral slowly."
+      }
+    ],
+    "mission_presets": [
+      {
+        "id": "earth_leo_to_geo",
+        "label": "Earth LEO → GEO",
+        "subtitle": "200 km → 35,786 km (Geostationary Transfer)",
+        "body_id": "earth",
+        "h1_km": 200.0,
+        "h2_km": 35786.0,
+        "dry_mass_kg": 1000.0,
+        "propellant_mass_kg": 2000.0,
+        "engine_preset_id": "lh2_lox",
+        "engine_name": "LH2 / LOX (Hydrolox)",
+        "isp_s": 450.0,
+        "reserve_margin_pct": 5.0
+      },
+      {
+        "id": "earth_leo_to_meo",
+        "label": "Earth LEO → MEO",
+        "subtitle": "200 km → 20,200 km (GPS Constellation — NO-GO Challenge)",
+        "body_id": "earth",
+        "h1_km": 200.0,
+        "h2_km": 20200.0,
+        "dry_mass_kg": 1200.0,
+        "propellant_mass_kg": 2400.0,
+        "engine_preset_id": "hypergolic",
+        "engine_name": "Hypergolic (MMH/N2O4)",
+        "isp_s": 320.0,
+        "reserve_margin_pct": 5.0
+      },
+      {
+        "id": "sun_earth_to_mars",
+        "label": "Earth → Mars (Heliocentric)",
+        "subtitle": "1.000 AU → 1.524 AU (Interplanetary Transfer)",
+        "body_id": "sun",
+        "h1_km": 148901530.7,
+        "h2_km": 227242794.0,
+        "dry_mass_kg": 1500.0,
+        "propellant_mass_kg": 4800.0,
+        "engine_preset_id": "lh2_lox",
+        "engine_name": "LH2 / LOX (Hydrolox)",
+        "isp_s": 450.0,
+        "reserve_margin_pct": 5.0
+      }
+    ],
+    "constants": {
+      "g0_m_s2": 9.80665,
+      "au_km": 149597870.7,
+      "earth_mu_m3_s2": 398600441800000.0,
+      "earth_radius_km": 6371.0
+    }
+  },
+  "curriculum": [
+    {
+      "id": "maths_calculus_tsiolkovsky",
+      "alevel_subject": "Maths",
+      "is_further_maths": false,
+      "alevel_topic": "Integration & Differential Calculus",
+      "alevel_concept": "Separating variables and integrating dv = -v_e (dm / m) over changing spacecraft mass produces the rocket equation.",
+      "university_module": "Propulsion",
+      "university_detail": "Rocket Propulsion & Propellant Mass Sizing — linking instantaneous thrust and mass flow rate to total delta-v capacity.",
+      "formula_display": "m_prop = m_dry · (exp(Δv / v_e) − 1)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_tsiolkovsky_budget",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "propulsion_budget"
+      }
+    },
+    {
+      "id": "maths_exponentials_mass_ratio",
+      "alevel_subject": "Maths",
+      "is_further_maths": false,
+      "alevel_topic": "Exponentials & Natural Logarithms",
+      "alevel_concept": "Because propellant must accelerate remaining propellant, required fuel grows exponentially with Δv while available Δv grows logarithmically with mass ratio.",
+      "university_module": "Propulsion",
+      "university_detail": "Staging & Mass-Fraction Optimization — understanding why high-energy missions hit the 'tyranny of the rocket equation'.",
+      "formula_display": "Δv_avail = v_e · ln(m₀ / m_dry)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_tsiolkovsky_budget",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "propulsion_budget"
+      }
+    },
+    {
+      "id": "maths_vectors_burn_collinearity",
+      "alevel_subject": "Maths",
+      "is_further_maths": false,
+      "alevel_topic": "Vectors & Tangential Velocity Addition",
+      "alevel_concept": "At periapsis and apoapsis, velocity vectors are purely tangential and collinear, so impulse magnitude is the scalar difference |v_t − v_circ|.",
+      "university_module": "Orbital Mechanics",
+      "university_detail": "Impulsive Orbital Manoeuvres — computing prograde (raising) and retrograde (lowering) burn vectors for minimal cosine loss.",
+      "formula_display": "Δv₁ = |v_t1 − v₁|,  Δv₂ = |v₂ − v_t2|",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_hohmann_transfer",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "burn_impulses"
+      }
+    },
+    {
+      "id": "maths_odes_two_body",
+      "alevel_subject": "Maths",
+      "is_further_maths": false,
+      "alevel_topic": "Differential Equations & Rates of Change",
+      "alevel_concept": "The two-body equation of motion r̈ = −(μ/|r|³)r is a second-order ODE whose energy first integral yields the vis-viva equation.",
+      "university_module": "GNC",
+      "university_detail": "Astrodynamics State Propagation — deriving analytical velocity-radius invariants used to verify numerical orbit propagators.",
+      "formula_display": "v = √(μ · (2/r − 1/a))",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_vis_viva_velocity",
+        "simulator_preset": "sun_earth_to_mars",
+        "highlight_step": "vis_viva"
+      }
+    },
+    {
+      "id": "fmaths_polar_conics",
+      "alevel_subject": "Further Maths",
+      "is_further_maths": true,
+      "alevel_topic": "Polar Coordinates & Conic Sections",
+      "alevel_concept": "Every Keplerian transfer ellipse is written in polar form with the central body at one focus, parameterized by semi-major axis a and eccentricity e.",
+      "university_module": "Orbital Mechanics",
+      "university_detail": "Conic Trajectory Geometry — describing elliptical transfers, periapsis/apoapsis radii, and hyperbolic escape asymptotes.",
+      "formula_display": "r(θ) = a(1 − e²) / (1 + e·cos θ)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "sample_transfer_trajectory",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "transfer_geometry"
+      }
+    },
+    {
+      "id": "fmaths_mechanics_energy",
+      "alevel_subject": "Further Maths",
+      "is_further_maths": true,
+      "alevel_topic": "Further Mechanics: Work, Energy & Impulse",
+      "alevel_concept": "Specific mechanical energy ε = ½v² − μ/r = −μ/(2a) stays constant along the coast arc and jumps discretely across impulsive burns.",
+      "university_module": "Orbital Mechanics",
+      "university_detail": "Orbital Energy & Perturbation Methods — applying conservation of specific energy to size transfer orbits and Oberth-effect burns.",
+      "formula_display": "ε = v²/2 − μ/r = −μ / (2a)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_vis_viva_velocity",
+        "simulator_preset": "earth_leo_to_meo",
+        "highlight_step": "vis_viva"
+      }
+    },
+    {
+      "id": "fmaths_numerical_kepler",
+      "alevel_subject": "Further Maths",
+      "is_further_maths": true,
+      "alevel_topic": "Numerical Root-Finding (Newton-Raphson)",
+      "alevel_concept": "Kepler's transcendental equation M = E − e·sin(E) has no closed-form inverse for E, requiring iterative Newton-Raphson updates.",
+      "university_module": "GNC",
+      "university_detail": "Onboard Ephemeris & Time-of-Flight Solvers — solving position vs. elapsed time accurately on flight computers.",
+      "formula_display": "E_{n+1} = E_n − (E_n − e·sin E_n − M) / (1 − e·cos E_n)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "solve_kepler_eccentric_anomaly",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "transfer_time"
+      }
+    },
+    {
+      "id": "fmaths_matrices_frames",
+      "alevel_subject": "Further Maths",
+      "is_further_maths": true,
+      "alevel_topic": "Matrices & Coordinate Transformations",
+      "alevel_concept": "Mapping orbital polar coordinates (r, θ) into normalized screen/inertial Cartesian coordinates mirrors 2D/3D frame rotation matrices.",
+      "university_module": "GNC",
+      "university_detail": "Reference Frames & Attitude Dynamics — transforming perifocal PQW vectors into ECI, ECEF, and spacecraft body frames.",
+      "formula_display": "[x, y]ᵀ = [r·cos θ, r·sin θ]ᵀ",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "sample_transfer_trajectory",
+        "simulator_preset": "sun_earth_to_mars",
+        "highlight_step": "transfer_geometry"
+      }
+    },
+    {
+      "id": "phys_grav_fields",
+      "alevel_subject": "Physics",
+      "is_further_maths": false,
+      "alevel_topic": "Gravitational Fields & Potential",
+      "alevel_concept": "Equating gravitational pull GMm/r² to centripetal force mv²/r gives circular orbital speed using the standard gravitational parameter μ = GM.",
+      "university_module": "Orbital Mechanics",
+      "university_detail": "Two-Body Gravitational Systems — working in SI gravitational parameters μ for Earth, Sun, Mars, and Moon without mass cancellation errors.",
+      "formula_display": "v_c = √(μ / r),  Φ = −μ / r",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_circular_velocity",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "circular_velocities"
+      }
+    },
+    {
+      "id": "phys_circular_kepler",
+      "alevel_subject": "Physics",
+      "is_further_maths": false,
+      "alevel_topic": "Circular Motion & Kepler's Third Law",
+      "alevel_concept": "A Hohmann transfer covers exactly half an ellipse of semi-major axis a = (r₁ + r₂)/2, so its flight time is half the orbital period.",
+      "university_module": "Mission Design",
+      "university_detail": "Launch Windows & Transfer Scheduling — trading transit duration (e.g., 5.26 h to GEO, 258.9 days to Mars) against propellant mass.",
+      "formula_display": "t_H = π · √(a³ / μ)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_transfer_time",
+        "simulator_preset": "sun_earth_to_mars",
+        "highlight_step": "transfer_time"
+      }
+    },
+    {
+      "id": "phys_momentum_thrust",
+      "alevel_subject": "Physics",
+      "is_further_maths": false,
+      "alevel_topic": "Conservation of Momentum & Impulse",
+      "alevel_concept": "Exhaust gases expelled rearward impart equal and opposite momentum; specific impulse I_sp measures effective exhaust velocity normalized by g₀.",
+      "university_module": "Propulsion",
+      "university_detail": "Propulsion Architecture Selection — comparing kerolox (RP-1/LOX), hydrolox (LH2/LOX), hypergolic, and electric ion propulsion trades.",
+      "formula_display": "v_e = I_sp · g₀  (g₀ = 9.80665 m/s²)",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "compute_tsiolkovsky_budget",
+        "simulator_preset": "earth_leo_to_meo",
+        "highlight_step": "exhaust_velocity"
+      }
+    },
+    {
+      "id": "cs_numerical_methods",
+      "alevel_subject": "Computer Science",
+      "is_further_maths": false,
+      "alevel_topic": "Numerical Methods & Convergence Tolerance",
+      "alevel_concept": "Iterative solvers balance stopping tolerance (|ΔE| < 10⁻¹⁰) and bounded max iterations to guarantee deterministic termination with IEEE-754 floats.",
+      "university_module": "GNC",
+      "university_detail": "Flight Software Numerical Robustness — preventing infinite loops and rounding drift in real-time orbital guidance algorithms.",
+      "formula_display": "while |f(E)| > 10⁻¹⁰ and iter < 50",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "solve_kepler_eccentric_anomaly",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "transfer_time"
+      }
+    },
+    {
+      "id": "cs_state_machines",
+      "alevel_subject": "Computer Science",
+      "is_further_maths": false,
+      "alevel_topic": "Finite State Machines & Feasibility Gating",
+      "alevel_concept": "Explicit precondition validation and deterministic GO/NO-GO state transitions mirror fail-closed launch commit criteria software.",
+      "university_module": "Mission Design",
+      "university_detail": "Systems Engineering & Safety-Critical Software — gating downstream mission states on quantitative fuel-margin and reserve invariants.",
+      "formula_display": "verdict = GO  iff  (Δv_avail − Δv_design) ≥ 0",
+      "code_target": {
+        "file": "engine/astrodynamics.py",
+        "function": "run_mission_simulation",
+        "simulator_preset": "earth_leo_to_meo",
+        "highlight_step": "verdict"
+      }
+    },
+    {
+      "id": "cs_oop_data_structures",
+      "alevel_subject": "Computer Science",
+      "is_further_maths": false,
+      "alevel_topic": "OOP Modelling, Type Safety & Databases",
+      "alevel_concept": "Strongly typed Pydantic schemas serialize simulation snapshots cleanly into indexed SQLite rows for reproducible side-by-side comparison.",
+      "university_module": "Mission Design",
+      "university_detail": "Telemetry Pipelines & Experiment Traceability — persisting immutable design iterations for trade studies and technical audits.",
+      "formula_display": "TrialRecord → JSON → SQLite (ACID)",
+      "code_target": {
+        "file": "storage/trials.py",
+        "function": "save_trial",
+        "simulator_preset": "earth_leo_to_geo",
+        "highlight_step": "verdict"
+      }
+    }
+  ],
+  "code_snippets": {
+    "compute_orbital_radius": {
+      "function_name": "compute_orbital_radius",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 204,
+      "end_line": 210,
+      "docstring": "Return geocentric/heliocentric orbital radius r = R_body + h (metres).",
+      "source": "def compute_orbital_radius(body_radius_m: float, altitude_m: float) -> float:\n    \"\"\"Return geocentric/heliocentric orbital radius r = R_body + h (metres).\"\"\"\n    if body_radius_m <= 0.0:\n        raise ValueError(\"Central body radius must be strictly positive (m).\")\n    if altitude_m <= 0.0:\n        raise ValueError(\"Orbital altitude must be strictly positive (> 0 m).\")\n    return body_radius_m + altitude_m\n"
+    },
+    "compute_circular_velocity": {
+      "function_name": "compute_circular_velocity",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 213,
+      "end_line": 217,
+      "docstring": "Compute circular orbital speed v_c = sqrt(mu / r) from gravity = centripetal force.",
+      "source": "def compute_circular_velocity(mu_m3_s2: float, radius_m: float) -> float:\n    \"\"\"Compute circular orbital speed v_c = sqrt(mu / r) from gravity = centripetal force.\"\"\"\n    if mu_m3_s2 <= 0.0 or radius_m <= 0.0:\n        raise ValueError(\"Both gravitational parameter mu and orbital radius r must be positive.\")\n    return math.sqrt(mu_m3_s2 / radius_m)\n"
+    },
+    "compute_vis_viva_velocity": {
+      "function_name": "compute_vis_viva_velocity",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 220,
+      "end_line": 236,
+      "docstring": "Compute instantaneous orbital speed using the vis-viva equation.\n\nFormula: v = sqrt(mu * (2/r - 1/a))\nDerived directly from conservation of specific orbital energy:\n    v^2 / 2 - mu / r = -mu / (2a)",
+      "source": "def compute_vis_viva_velocity(\n    mu_m3_s2: float,\n    radius_m: float,\n    semi_major_axis_m: float,\n) -> float:\n    \"\"\"Compute instantaneous orbital speed using the vis-viva equation.\n\n    Formula: v = sqrt(mu * (2/r - 1/a))\n    Derived directly from conservation of specific orbital energy:\n        v^2 / 2 - mu / r = -mu / (2a)\n    \"\"\"\n    if mu_m3_s2 <= 0.0 or radius_m <= 0.0 or semi_major_axis_m <= 0.0:\n        raise ValueError(\"mu, radius r, and semi-major axis a must all be strictly positive.\")\n    term = mu_m3_s2 * (2.0 / radius_m - 1.0 / semi_major_axis_m)\n    if term < 0.0:\n        raise ValueError(\"Unphysical elliptical orbit state: vis-viva term is negative.\")\n    return math.sqrt(term)\n"
+    },
+    "compute_transfer_time": {
+      "function_name": "compute_transfer_time",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 239,
+      "end_line": 243,
+      "docstring": "Return half the Keplerian orbital period t_H = pi * sqrt(a^3 / mu) (seconds).",
+      "source": "def compute_transfer_time(mu_m3_s2: float, semi_major_axis_m: float) -> float:\n    \"\"\"Return half the Keplerian orbital period t_H = pi * sqrt(a^3 / mu) (seconds).\"\"\"\n    if mu_m3_s2 <= 0.0 or semi_major_axis_m <= 0.0:\n        raise ValueError(\"mu and semi-major axis a must be strictly positive.\")\n    return math.pi * math.sqrt((semi_major_axis_m ** 3) / mu_m3_s2)\n"
+    },
+    "compute_hohmann_transfer": {
+      "function_name": "compute_hohmann_transfer",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 246,
+      "end_line": 299,
+      "docstring": "Compute exact two-impulse Hohmann transfer kinematics in SI units.\n\nSupports both orbit-raising (h2 > h1, two prograde burns) and\norbit-lowering (h2 < h1, two retrograde burns).",
+      "source": "def compute_hohmann_transfer(\n    body: CelestialBody,\n    h1_m: float,\n    h2_m: float,\n) -> HohmannKinematics:\n    \"\"\"Compute exact two-impulse Hohmann transfer kinematics in SI units.\n\n    Supports both orbit-raising (h2 > h1, two prograde burns) and\n    orbit-lowering (h2 < h1, two retrograde burns).\n    \"\"\"\n    if abs(h1_m - h2_m) <= 1e-3:\n        raise ValueError(\"Initial and target altitudes must differ for a Hohmann transfer.\")\n\n    r1_m = compute_orbital_radius(body.radius_m, h1_m)\n    r2_m = compute_orbital_radius(body.radius_m, h2_m)\n    semi_major_axis_m = 0.5 * (r1_m + r2_m)\n    eccentricity = abs(r2_m - r1_m) / (r1_m + r2_m)\n    transfer_direction: TransferDirection = \"raising\" if r2_m > r1_m else \"lowering\"\n\n    # Initial and target circular speeds\n    v1_m_s = compute_circular_velocity(body.mu_m3_s2, r1_m)\n    v2_m_s = compute_circular_velocity(body.mu_m3_s2, r2_m)\n\n    # Transfer ellipse speeds at departure (r1) and arrival (r2)\n    vt1_m_s = compute_vis_viva_velocity(body.mu_m3_s2, r1_m, semi_major_axis_m)\n    vt2_m_s = compute_vis_viva_velocity(body.mu_m3_s2, r2_m, semi_major_axis_m)\n\n    # Signed tangential impulses (positive = prograde, negative = retrograde)\n    delta_v1_signed_m_s = vt1_m_s - v1_m_s\n    delta_v2_signed_m_s = v2_m_s - vt2_m_s\n\n    delta_v1_m_s = abs(delta_v1_signed_m_s)\n    delta_v2_m_s = abs(delta_v2_signed_m_s)\n    delta_v_total_m_s = delta_v1_m_s + delta_v2_m_s\n\n    transfer_time_s = compute_transfer_time(body.mu_m3_s2, semi_major_axis_m)\n\n    return HohmannKinematics(\n        r1_m=r1_m,\n        r2_m=r2_m,\n        semi_major_axis_m=semi_major_axis_m,\n        eccentricity=eccentricity,\n        v1_m_s=v1_m_s,\n        vt1_m_s=vt1_m_s,\n        vt2_m_s=vt2_m_s,\n        v2_m_s=v2_m_s,\n        delta_v1_m_s=delta_v1_m_s,\n        delta_v2_m_s=delta_v2_m_s,\n        delta_v1_signed_m_s=delta_v1_signed_m_s,\n        delta_v2_signed_m_s=delta_v2_signed_m_s,\n        delta_v_total_m_s=delta_v_total_m_s,\n        transfer_time_s=transfer_time_s,\n        transfer_direction=transfer_direction,\n    )\n"
+    },
+    "compute_tsiolkovsky_budget": {
+      "function_name": "compute_tsiolkovsky_budget",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 302,
+      "end_line": 389,
+      "docstring": "Evaluate fuel feasibility using the Tsiolkovsky rocket equation.\n\nEquations (SI):\n    v_e = I_sp * g_0\n    Delta_v_design = Delta_v_nominal * (1 + reserve_pct / 100)\n    Delta_v_available = v_e * ln(m_0 / m_dry)\n    m_prop_required = m_dry * (exp(Delta_v_design / v_e) - 1)",
+      "source": "def compute_tsiolkovsky_budget(\n    delta_v_nominal_m_s: float,\n    dry_mass_kg: float,\n    propellant_mass_kg: float,\n    isp_s: float,\n    reserve_margin_pct: float = 5.0,\n) -> PropulsionBudget:\n    \"\"\"Evaluate fuel feasibility using the Tsiolkovsky rocket equation.\n\n    Equations (SI):\n        v_e = I_sp * g_0\n        Delta_v_design = Delta_v_nominal * (1 + reserve_pct / 100)\n        Delta_v_available = v_e * ln(m_0 / m_dry)\n        m_prop_required = m_dry * (exp(Delta_v_design / v_e) - 1)\n    \"\"\"\n    if delta_v_nominal_m_s <= 0.0:\n        raise ValueError(\"Total nominal delta-v must be strictly positive.\")\n    if dry_mass_kg <= 0.0:\n        raise ValueError(\"Spacecraft dry mass must be strictly positive (> 0 kg).\")\n    if propellant_mass_kg <= 0.0:\n        raise ValueError(\"Loaded propellant mass must be strictly positive (> 0 kg).\")\n    if isp_s <= 0.0:\n        raise ValueError(\"Specific impulse I_sp must be strictly positive (> 0 s).\")\n    if reserve_margin_pct < 0.0 or reserve_margin_pct > 100.0:\n        raise ValueError(\"Reserve margin percentage must lie between 0% and 100%.\")\n\n    exhaust_velocity_m_s = isp_s * G0_M_S2\n    delta_v_design_m_s = delta_v_nominal_m_s * (1.0 + reserve_margin_pct / 100.0)\n\n    ratio_design = delta_v_design_m_s / exhaust_velocity_m_s\n    if ratio_design > MAX_DV_OVER_VE:\n        raise ValueError(\n            f\"Required Δv/v_e ratio ({ratio_design:.1f}) exceeds single-stage physical limits \"\n            f\"(max {MAX_DV_OVER_VE:.0f}). Increase I_sp or use multi-stage staging.\"\n        )\n\n    initial_mass_kg = dry_mass_kg + propellant_mass_kg\n    available_delta_v_m_s = exhaust_velocity_m_s * math.log(initial_mass_kg / dry_mass_kg)\n    delta_v_margin_m_s = available_delta_v_m_s - delta_v_design_m_s\n\n    required_propellant_nominal_kg = dry_mass_kg * (\n        math.exp(delta_v_nominal_m_s / exhaust_velocity_m_s) - 1.0\n    )\n    required_propellant_kg = dry_mass_kg * (math.exp(ratio_design) - 1.0)\n    propellant_remaining_after_nominal_kg = (\n        initial_mass_kg * math.exp(-delta_v_nominal_m_s / exhaust_velocity_m_s) - dry_mass_kg\n    )\n\n    fuel_margin_kg = propellant_mass_kg - required_propellant_kg\n    fuel_margin_pct = (fuel_margin_kg / required_propellant_kg) * 100.0\n\n    # Small tolerance avoids flaky float rounding right on the exact analytical boundary\n    is_go = delta_v_margin_m_s >= -1e-9\n    verdict: Verdict = \"GO\" if is_go else \"NO-GO\"\n    if is_go:\n        verdict_reason = (\n            f\"Available Δv ({available_delta_v_m_s / 1000.0:.3f} km/s) meets or exceeds design Δv \"\n            f\"({delta_v_design_m_s / 1000.0:.3f} km/s) including {reserve_margin_pct:g}% reserve, \"\n            f\"leaving +{fuel_margin_kg:,.1f} kg ({fuel_margin_pct:+.1f}%) fuel margin.\"\n        )\n    else:\n        shortfall_kg = abs(fuel_margin_kg)\n        verdict_reason = (\n            f\"Propellant shortfall of {shortfall_kg:,.1f} kg ({fuel_margin_pct:.1f}%): available Δv \"\n            f\"({available_delta_v_m_s / 1000.0:.3f} km/s) is below design Δv \"\n            f\"({delta_v_design_m_s / 1000.0:.3f} km/s). Increase I_sp, load more propellant, \"\n            \"or reduce dry mass.\"\n        )\n\n    return PropulsionBudget(\n        exhaust_velocity_m_s=exhaust_velocity_m_s,\n        initial_mass_kg=initial_mass_kg,\n        dry_mass_kg=dry_mass_kg,\n        propellant_mass_kg=propellant_mass_kg,\n        isp_s=isp_s,\n        reserve_margin_pct=reserve_margin_pct,\n        delta_v_nominal_m_s=delta_v_nominal_m_s,\n        delta_v_design_m_s=delta_v_design_m_s,\n        available_delta_v_m_s=available_delta_v_m_s,\n        delta_v_margin_m_s=delta_v_margin_m_s,\n        required_propellant_nominal_kg=required_propellant_nominal_kg,\n        required_propellant_kg=required_propellant_kg,\n        propellant_remaining_after_nominal_kg=propellant_remaining_after_nominal_kg,\n        fuel_margin_kg=fuel_margin_kg,\n        fuel_margin_pct=fuel_margin_pct,\n        verdict=verdict,\n        verdict_reason=verdict_reason,\n    )\n"
+    },
+    "solve_kepler_eccentric_anomaly": {
+      "function_name": "solve_kepler_eccentric_anomaly",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 392,
+      "end_line": 415,
+      "docstring": "Solve Kepler's equation M = E - e*sin(E) for eccentric anomaly E via Newton-Raphson.\n\nKepler's equation is transcendental and has no closed-form inverse for E,\nmaking it a textbook bridge between Further Maths numerical methods and GNC flight code.",
+      "source": "def solve_kepler_eccentric_anomaly(\n    mean_anomaly_rad: float,\n    eccentricity: float,\n    tol: float = 1e-10,\n    max_iter: int = 50,\n) -> float:\n    \"\"\"Solve Kepler's equation M = E - e*sin(E) for eccentric anomaly E via Newton-Raphson.\n\n    Kepler's equation is transcendental and has no closed-form inverse for E,\n    making it a textbook bridge between Further Maths numerical methods and GNC flight code.\n    \"\"\"\n    if not (0.0 <= eccentricity < 1.0):\n        raise ValueError(\"Eccentricity must satisfy 0 <= e < 1 for an elliptical transfer orbit.\")\n\n    # Smart initial guess prevents slow convergence for high-eccentricity orbits\n    ecc_anom = mean_anomaly_rad if eccentricity < 0.8 else math.pi\n    for _ in range(max_iter):\n        f_val = ecc_anom - eccentricity * math.sin(ecc_anom) - mean_anomaly_rad\n        f_prime = 1.0 - eccentricity * math.cos(ecc_anom)\n        delta = f_val / f_prime\n        ecc_anom -= delta\n        if abs(delta) < tol and abs(f_val) < tol:\n            return ecc_anom\n    return ecc_anom\n"
+    },
+    "sample_transfer_trajectory": {
+      "function_name": "sample_transfer_trajectory",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 418,
+      "end_line": 482,
+      "docstring": "Sample points evenly in transfer time along the Hohmann half-ellipse.\n\nCoordinates are normalized by ``max(r1_m, r2_m)`` with the central body at (0, 0).\nDeparture always begins on the +X axis (x > 0, y = 0) and arrival finishes\non the -X axis (x < 0, y = 0) after sweeping counter-clockwise by pi radians.",
+      "source": "def sample_transfer_trajectory(\n    mu_m3_s2: float,\n    r1_m: float,\n    r2_m: float,\n    num_points: int = 120,\n) -> list[TrajectoryPoint]:\n    \"\"\"Sample points evenly in transfer time along the Hohmann half-ellipse.\n\n    Coordinates are normalized by ``max(r1_m, r2_m)`` with the central body at (0, 0).\n    Departure always begins on the +X axis (x > 0, y = 0) and arrival finishes\n    on the -X axis (x < 0, y = 0) after sweeping counter-clockwise by pi radians.\n    \"\"\"\n    if num_points < 2:\n        raise ValueError(\"num_points must be at least 2.\")\n\n    a_m = 0.5 * (r1_m + r2_m)\n    e = abs(r2_m - r1_m) / (r1_m + r2_m)\n    r_max_m = max(r1_m, r2_m)\n    is_raising = r2_m >= r1_m\n\n    points: list[TrajectoryPoint] = []\n    for idx in range(num_points):\n        frac = idx / (num_points - 1)\n        if is_raising:\n            # Raising: M goes 0 -> pi (periapsis on +X -> apoapsis on -X)\n            mean_anom = frac * math.pi\n            ecc_anom = solve_kepler_eccentric_anomaly(mean_anom, e)\n            true_anom = 2.0 * math.atan2(\n                math.sqrt(1.0 + e) * math.sin(ecc_anom / 2.0),\n                math.sqrt(1.0 - e) * math.cos(ecc_anom / 2.0),\n            )\n            radius_m = a_m * (1.0 - e * math.cos(ecc_anom))\n            display_angle = true_anom\n        else:\n            # Lowering: M goes pi -> 2*pi (apoapsis placed on +X -> periapsis on -X)\n            mean_anom = math.pi + frac * math.pi\n            ecc_anom = solve_kepler_eccentric_anomaly(mean_anom, e)\n            true_anom = 2.0 * math.atan2(\n                math.sqrt(1.0 + e) * math.sin(ecc_anom / 2.0),\n                math.sqrt(1.0 - e) * math.cos(ecc_anom / 2.0),\n            )\n            if true_anom < 0.0:\n                true_anom += 2.0 * math.pi\n            radius_m = a_m * (1.0 - e * math.cos(ecc_anom))\n            display_angle = true_anom - math.pi\n\n        speed_m_s = compute_vis_viva_velocity(mu_m3_s2, radius_m, a_m)\n        x_norm = (radius_m / r_max_m) * math.cos(display_angle)\n        y_norm = (radius_m / r_max_m) * math.sin(display_angle)\n\n        points.append(\n            TrajectoryPoint(\n                time_fraction=frac,\n                mean_anomaly_rad=mean_anom,\n                eccentric_anomaly_rad=ecc_anom,\n                true_anomaly_rad=true_anom,\n                radius_m=radius_m,\n                radius_km=radius_m / 1000.0,\n                x_norm=x_norm,\n                y_norm=y_norm,\n                speed_m_s=speed_m_s,\n                speed_km_s=speed_m_s / 1000.0,\n            )\n        )\n    return points\n"
+    },
+    "run_mission_simulation": {
+      "function_name": "run_mission_simulation",
+      "file_path": "engine/astrodynamics.py",
+      "start_line": 636,
+      "end_line": 741,
+      "docstring": "Execute a complete Hohmann transfer and Tsiolkovsky mission simulation.\n\nAccepts validated display-unit inputs (km, kg, s), converts strictly to SI\nat entry, invokes pure SI astrodynamics routines, and packages display + SI\nvalues plus trajectory samples and a traceable math derivation.",
+      "source": "def run_mission_simulation(request: SimulationRequest) -> SimulationResult:\n    \"\"\"Execute a complete Hohmann transfer and Tsiolkovsky mission simulation.\n\n    Accepts validated display-unit inputs (km, kg, s), converts strictly to SI\n    at entry, invokes pure SI astrodynamics routines, and packages display + SI\n    values plus trajectory samples and a traceable math derivation.\n    \"\"\"\n    body = CENTRAL_BODIES[request.body_id]\n    assert request.propellant_mass_kg is not None\n\n    # Convert altitudes strictly from km to SI metres at boundary\n    h1_m = request.h1_km * 1000.0\n    h2_m = request.h2_km * 1000.0\n\n    kin = compute_hohmann_transfer(body=body, h1_m=h1_m, h2_m=h2_m)\n    budget = compute_tsiolkovsky_budget(\n        delta_v_nominal_m_s=kin.delta_v_total_m_s,\n        dry_mass_kg=request.dry_mass_kg,\n        propellant_mass_kg=request.propellant_mass_kg,\n        isp_s=request.isp_s,\n        reserve_margin_pct=request.reserve_margin_pct,\n    )\n    trajectory = sample_transfer_trajectory(\n        mu_m3_s2=body.mu_m3_s2,\n        r1_m=kin.r1_m,\n        r2_m=kin.r2_m,\n        num_points=120,\n    )\n    math_trace = build_math_trace(body, request.h1_km, request.h2_km, kin, budget)\n\n    engineering_notes: list[str] = []\n    if request.isp_s >= 1500.0:\n        engineering_notes.append(\n            \"Low-thrust note: High-I_sp electric/ion thrusters cannot execute impulsive burns; \"\n            \"real transfers follow a continuous multi-revolution spiral with higher gravity-loss Δv.\"\n        )\n    if kin.transfer_direction == \"lowering\":\n        engineering_notes.append(\n            \"Orbit-lowering transfer: both burns are retrograde (negative signed Δv), \"\n            \"removing orbital energy to drop from the outer circle to the inner circle.\"\n        )\n    if body.body_id == \"sun\":\n        engineering_notes.append(\n            \"Patched-conics simplification: Earth-to-Mars heliocentric transfer treats the planets \"\n            \"as massless points and excludes planetary escape/capture hyperbolas.\"\n        )\n\n    return SimulationResult(\n        body_id=body.body_id,\n        body_name=body.display_name,\n        body_radius_km=body.radius_m / 1000.0,\n        mu_m3_s2=body.mu_m3_s2,\n        transfer_direction=kin.transfer_direction,\n        engine_name=request.engine_name,\n        preset_id=request.preset_id,\n        h1_km=request.h1_km,\n        h2_km=request.h2_km,\n        r1_m=kin.r1_m,\n        r2_m=kin.r2_m,\n        r1_km=kin.r1_m / 1000.0,\n        r2_km=kin.r2_m / 1000.0,\n        semi_major_axis_m=kin.semi_major_axis_m,\n        semi_major_axis_km=kin.semi_major_axis_m / 1000.0,\n        eccentricity=kin.eccentricity,\n        v1_m_s=kin.v1_m_s,\n        vt1_m_s=kin.vt1_m_s,\n        vt2_m_s=kin.vt2_m_s,\n        v2_m_s=kin.v2_m_s,\n        v1_km_s=kin.v1_m_s / 1000.0,\n        vt1_km_s=kin.vt1_m_s / 1000.0,\n        vt2_km_s=kin.vt2_m_s / 1000.0,\n        v2_km_s=kin.v2_m_s / 1000.0,\n        delta_v1_m_s=kin.delta_v1_m_s,\n        delta_v2_m_s=kin.delta_v2_m_s,\n        delta_v_total_m_s=kin.delta_v_total_m_s,\n        delta_v1_signed_m_s=kin.delta_v1_signed_m_s,\n        delta_v2_signed_m_s=kin.delta_v2_signed_m_s,\n        delta_v_design_m_s=budget.delta_v_design_m_s,\n        delta_v1_km_s=kin.delta_v1_m_s / 1000.0,\n        delta_v2_km_s=kin.delta_v2_m_s / 1000.0,\n        delta_v_total_km_s=kin.delta_v_total_m_s / 1000.0,\n        delta_v_design_km_s=budget.delta_v_design_m_s / 1000.0,\n        transfer_time_s=kin.transfer_time_s,\n        transfer_time_hours=kin.transfer_time_s / 3600.0,\n        transfer_time_days=kin.transfer_time_s / 86_400.0,\n        exhaust_velocity_m_s=budget.exhaust_velocity_m_s,\n        initial_mass_kg=budget.initial_mass_kg,\n        dry_mass_kg=budget.dry_mass_kg,\n        propellant_mass_kg=budget.propellant_mass_kg,\n        isp_s=budget.isp_s,\n        reserve_margin_pct=budget.reserve_margin_pct,\n        required_propellant_nominal_kg=budget.required_propellant_nominal_kg,\n        required_propellant_kg=budget.required_propellant_kg,\n        propellant_remaining_after_nominal_kg=budget.propellant_remaining_after_nominal_kg,\n        available_delta_v_m_s=budget.available_delta_v_m_s,\n        available_delta_v_km_s=budget.available_delta_v_m_s / 1000.0,\n        delta_v_margin_m_s=budget.delta_v_margin_m_s,\n        delta_v_margin_km_s=budget.delta_v_margin_m_s / 1000.0,\n        fuel_margin_kg=budget.fuel_margin_kg,\n        fuel_margin_pct=budget.fuel_margin_pct,\n        verdict=budget.verdict,\n        verdict_reason=budget.verdict_reason,\n        engineering_notes=engineering_notes,\n        trajectory_points=trajectory,\n        math_trace=math_trace,\n    )\n"
+    },
+    "save_trial": {
+      "function_name": "save_trial",
+      "file_path": "storage/trials.py",
+      "start_line": 215,
+      "end_line": 222,
+      "docstring": "Module-level helper delegating to TrialStore.save_trial for curriculum deep-linking.",
+      "source": "def save_trial(\n    store: TrialStore,\n    label: str,\n    request: SimulationRequest,\n    result: SimulationResult,\n) -> TrialRecord:\n    \"\"\"Module-level helper delegating to TrialStore.save_trial for curriculum deep-linking.\"\"\"\n    return store.save_trial(label=label, request=request, result=result)\n"
+    }
+  }
+}
