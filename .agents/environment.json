@@ -1,0 +1,9 @@
+{
+  "install": "if [ ! -d .venv ]; then uv venv --python 3.12 .venv; fi && uv pip install --python .venv/bin/python -r requirements.txt pytest-cov ruff mypy && mkdir -p data",
+  "terminals": [
+    {
+      "name": "OrbitalPath FastAPI",
+      "command": ".venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --reload"
+    }
+  ]
+}
